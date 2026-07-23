@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.poetry-plugin-ivcap]
-service-file = "tool-service.py"
+service-file = "tool_service.py"
 # service-id = "urn:ivcap:service:227e9443-3de1-5d62-91e5-12a375afb002"
 service-type = "lambda"
 # policy = "urn:ivcap:policy:ivcap.open.metadata"

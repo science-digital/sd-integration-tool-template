@@ -308,7 +308,7 @@ data: (choose one of Outside / Inside The Container, then continue with "Call Th
 ```
 $ poetry ivcap run -- --port 8080
 # Expect:
-# Running: poetry run python tool-service.py --port 8080
+# Running: poetry run python tool_service.py --port 8080
 # 2025-05-28T16:24:14+1000 INFO (app): AI tool to check for prime numbers - 0.2.0|b4dbd44|2025-05-28T16:24:13+10:00 - v0.7.2
 # 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Started server process [6311]
 # 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Waiting for application startup.
@@ -431,10 +431,10 @@ $ poetry ivcap deploy
 # INFO: package push completed successfully
 # Running: ivcap package list ivcap_python_ai_tool_template_amd64:0000000
 # Running: ivcap context get account-id
-# Running: poetry run python tool-service.py --print-service-description
+# Running: poetry run python tool_service.py --print-service-description
 # Running: ivcap aspect update --policy urn:ivcap:policy:ivcap.base.metadata urn:ivcap:service:00000000-0000-0000-0000-000000000000 -f /tmp/tmp_n87c8lg
 # INFO: service definition successfully uploaded - urn:ivcap:aspect:00000000-0000-0000-0000-000000000000
-# Running: poetry run python tool-service.py --print-tool-description
+# Running: poetry run python tool_service.py --print-tool-description
 # Running: ivcap context get account-id
 # Running: ivcap aspect update --policy urn:ivcap:policy:ivcap.base.metadata urn:ivcap:service:00000000-0000-0000-0000-000000000000 -f /tmp/tmpbw10vbo_
 # INFO: tool description successfully uploaded - urn:ivcap:aspect:00000000-0000-0000-0000-000000000000
@@ -475,13 +475,13 @@ in the [Gene Ontology (GO) Term Mapper](https://github.com/ivcap-works/gene-onol
 This template focus on features that you have implemented in code. If you instead just want to call out to an external
 tool see https://github.com/csiro-internal/sd-integration-external-tool-template which centers around this usecase.
 
-You may also want to use your faviourite diff tool to examine the differences between tool-service.py in this repo and
+You may also want to use your faviourite diff tool to examine the differences between tool_service.py in this repo and
 https://github.com/csiro-internal/sd-integration-external-tool-template as this will be instructive on the code you
 might need to modify when updating the template with your implementation.
 
 ## Overview
 
-`tool-service.py`: \
+`tool_service.py`: \
 **Service:** Defines service details. General information about your tool module. \
 **Request:** Input data structure. The general format is key value pairs. Update to take the values that you need to
 supply to your tool. This is a Pydantic data structure you can see the Pydantic docs if you need additional features. \
@@ -492,7 +492,7 @@ supply to your tool. This is a Pydantic data structure you can see the Pydantic 
 
 ## Implementation Details
 
-### [tool-service.py](./tool-service.py)
+### [tool_service.py](./tool_service.py)
 
 Implements a simple HTTP based service which provides a `POST /` service endpoint to test if the number contained in the
 request is a prime number or not.
