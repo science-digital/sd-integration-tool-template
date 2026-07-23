@@ -502,11 +502,16 @@ simplify service monitoring on the platform.
 
 ```
 import math
-from pydantic import BaseModel, Field
-from pydantic import BaseModel, ConfigDict
+from logging import getLogger
 
-from ivcap_service import getLogger, Service
-from ivcap_ai_tool import start_tool_server, ToolOptions, ivcap_ai_tool, logging_init
+from pydantic import BaseModel, ConfigDict, Field
+
+from ivcap_service.service import Service, ServiceContact, ServiceLicense
+from ivcap_service.types import JobContext
+from ivcap_ai_tool.builder import ToolOptions
+from ivcap_ai_tool.decorators import ivcap_ai_tool
+from ivcap_ai_tool.logger import logging_init
+from ivcap_ai_tool.server import start_tool_server
 
 logging_init()
 logger = getLogger("app")
@@ -516,15 +521,15 @@ We then describe the service, who to contact and other useful information used w
 
 ```
 service = Service(
-    name="AI tool to check for prime numbers",
-    contact={
-        "name": "Max Ott",
-        "email": "max.ott@data61.csiro.au",
-    },
-    license={
-        "name": "MIT",
-        "url": "https://opensource.org/license/MIT",
-    },
+    name="A tool to check whether a number is prime",
+    contact=ServiceContact(
+        name="Your Name",
+        email="your.name@csiro.au",
+    ),
+    license=ServiceLicense(
+        name="MIT",
+        url="https://opensource.org/license/MIT",
+    ),
 )
 ```
 
@@ -540,20 +545,21 @@ to use it.
 
 ```
 class Request(BaseModel):
-    jschema: str = Field("urn:sd:schema:is-prime.request.1", alias="$schema")
-    number: int = Field(description="the number to check if prime")
+    jschema: str = Field("urn:sd:schema.is-prime.request.1", alias="$schema")
+    number: int = Field(description="The number to check as prime.")
 
 class Result(BaseModel):
-    jschema: str = Field("urn:sd:schema:is-prime.1", alias="$schema")
-    flag: bool = Field(description="true if number is prime, false otherwise")
+    jschema: str = Field("urn:sd:schema.is-prime.1", alias="$schema")
+    number: int = Field(description="The number that was checked as prime.")
+    is_prime: bool = Field(description="true if number is prime, false otherwise.")
 
 @ivcap_ai_tool("/", opts=ToolOptions(tags=["Prime Checker"]))
-def is_prime(req: Request) -> Result:
+def is_prime(req: Request, jobCtxt: JobContext) -> Result:
     """
-    Checks if a number is a prime number.
+    Checks if a number is prime.
     """
     ...
-    return Result(flag=True)
+    return Result(number=number, is_prime=is_prime)
 ```
 
 Finally, we need to start the server to listen for incoming requests:

@@ -1,9 +1,14 @@
 import math
-from pydantic import BaseModel, Field
-from pydantic import BaseModel, ConfigDict
+from logging import getLogger
 
-from ivcap_service import getLogger, Service, JobContext
-from ivcap_ai_tool import start_tool_server, ToolOptions, ivcap_ai_tool, logging_init
+from pydantic import BaseModel, ConfigDict, Field
+
+from ivcap_service.service import Service, ServiceContact, ServiceLicense
+from ivcap_service.types import JobContext
+from ivcap_ai_tool.builder import ToolOptions
+from ivcap_ai_tool.decorators import ivcap_ai_tool
+from ivcap_ai_tool.logger import logging_init
+from ivcap_ai_tool.server import start_tool_server
 
 logging_init()
 logger = getLogger("app")
@@ -12,14 +17,14 @@ logger = getLogger("app")
 # Service details.
 service = Service(
     name="A tool to check whether a number is prime",
-    contact={
-        "name": "Your Name",
-        "email": "your.name@data61.csiro.au",
-    },
-    license={
-        "name": "MIT",
-        "url": "https://opensource.org/license/MIT",
-    },
+    contact=ServiceContact(
+        name="Your Name",
+        email="your.name@csiro.au",
+    ),
+    license=ServiceLicense(
+        name="MIT",
+        url="https://opensource.org/license/MIT",
+    ),
 )
 
 
@@ -58,13 +63,16 @@ class Result(BaseModel):
 
 
 # API Functionality.
-@ivcap_ai_tool("/", opts=ToolOptions(tags=["Prime Checker"]))
+# The type: ignore is needed because the third-party ivcap_ai_tool decorator has no type annotations.
+@ivcap_ai_tool("/", opts=ToolOptions(tags=["Prime Checker"]))  # type: ignore[untyped-decorator]
 def is_prime(req: Request, jobCtxt: JobContext) -> Result:
     """
     Checks if a number is prime.
     """
     number = req.number
-    jobCtxt.report.step_started("main", f"Checking '{number}'")
+    report = jobCtxt.report
+    if report is not None:
+        report.step_started("main", f"Checking '{number}'")
     is_prime = True
     if number <= 1:
         is_prime = False
@@ -78,7 +86,8 @@ def is_prime(req: Request, jobCtxt: JobContext) -> Result:
                 is_prime = False
                 break
 
-    jobCtxt.report.step_finished("main", f"Is '{number}' a prime? {is_prime}")
+    if report is not None:
+        report.step_finished("main", f"Is '{number}' a prime? {is_prime}")
     return Result(number=number, is_prime=is_prime)
 
 
