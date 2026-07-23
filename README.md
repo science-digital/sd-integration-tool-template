@@ -346,7 +346,7 @@ $ python3 make_request.py http://localhost:8080 tests/request.json
 # date: Wed, 01 Jan 2025 00:00:00 GMT
 # server: uvicorn
 # job-id: urn:ivcap:job:00000000-0000-0000-0000-000000000000
-# content-length: 67
+# content-length: 74
 # content-type: application/json
 # ivcap-ai-tool-version: 0.7.15
 # Connection: close
@@ -355,7 +355,7 @@ $ python3 make_request.py http://localhost:8080 tests/request.json
 # ----------
 #
 # Response Data:
-# {"$schema":"urn:sd:schema.is-prime.1","number":997,"is_prime":true}
+# {"$schema":"urn:sd:schema.is-prime.result.1","number":997,"is_prime":true}
 # ----------
 ```
 
@@ -383,11 +383,11 @@ $ curl -i -X POST \
 # date: Wed, 01 Jan 2025 00:00:00 GMT
 # server: uvicorn
 # job-id: urn:ivcap:job:00000000-0000-0000-0000-000000000000
-# content-length: 67
+# content-length: 74
 # content-type: application/json
 # ivcap-ai-tool-version: 0.7.15
 #
-# {"$schema":"urn:sd:schema.is-prime.1","number":997,"is_prime":true}
+# {"$schema":"urn:sd:schema.is-prime.result.1","number":997,"is_prime":true}
 ```
 
 > **Remember:** After making changes if you are testing in the container you will need to rebuild the container
@@ -453,7 +453,7 @@ $ poetry ivcap job-exec tests/request.json
 # Creating job 'https://develop.ivcap.net/1/services2/urn:ivcap:service:.../jobs'
 # ...
 # "result-content": {
-#   "$schema": "urn:sd:schema.is-prime.1",
+#   "$schema": "urn:sd:schema.is-prime.result.1",
 #   "is_prime": true,
 #   "number": 997
 # },
@@ -549,7 +549,7 @@ class Request(BaseModel):
     number: int = Field(description="The number to check as prime.")
 
 class Result(BaseModel):
-    jschema: str = Field("urn:sd:schema.is-prime.1", alias="$schema")
+    jschema: str = Field("urn:sd:schema.is-prime.result.1", alias="$schema")
     number: int = Field(description="The number that was checked as prime.")
     is_prime: bool = Field(description="true if number is prime, false otherwise.")
 

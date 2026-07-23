@@ -47,7 +47,7 @@ class Request(BaseModel):
 # Specify result value(s).
 class Result(BaseModel):
     # A unique schema identifier for this data format.
-    jschema: str = Field("urn:sd:schema.is-prime.1", alias="$schema")
+    jschema: str = Field("urn:sd:schema.is-prime.result.1", alias="$schema")
     # Two example result values.
     number: int = Field(description="The number that was checked as prime.")
     is_prime: bool = Field(description="true if number is prime, false otherwise.")
@@ -55,7 +55,7 @@ class Result(BaseModel):
     # An example showing what the result will look like.
     model_config = ConfigDict(json_schema_extra={
         "example": {
-            "$schema": "urn:sd:schema.is-prime.1",
+            "$schema": "urn:sd:schema.is-prime.result.1",
             "number": 997,
             "is_prime": True
         }

@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 REQUEST_SCHEMA: Final[str] = "urn:sd:schema.is-prime.request.1"
-RESULT_SCHEMA: Final[str] = "urn:sd:schema.is-prime.1"
+RESULT_SCHEMA: Final[str] = "urn:sd:schema.is-prime.result.1"
 
 
 def assert_last_result_received(client: ServiceClientProtocol) -> dict[str, Any]:
