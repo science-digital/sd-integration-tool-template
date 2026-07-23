@@ -21,6 +21,26 @@ port = 8078
 # docker
 docker-run-opts = []
 
+[tool.mypy]
+# This repo has no __init__.py files, so by default mypy would name every file by its bare filename,
+# letting same-named files in different directories collide. Instead, treat the repo root as the
+# package base and derive module names from the path relative to it (e.g. tests/foo.py -> tests.foo).
+explicit_package_bases = true
+# Teaches mypy pydantic's synthesized __init__ signatures (field defaults, aliases).
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+log_cli = true
+log_cli_level = "DEBUG"
+
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.1.1,<10.0.0)",
+    "mypy (>=2.3.0,<3.0.0)"
+]
