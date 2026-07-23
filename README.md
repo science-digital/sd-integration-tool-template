@@ -266,7 +266,7 @@ $ poetry install --no-root
 # Expect:
 # Installing dependencies from lock file
 #
-# Package operations: 74 installs, 0 updates, 0 removals
+# Package operations: 88 installs, 0 updates, 0 removals
 #
 # - Installing ...
 ```
@@ -309,11 +309,11 @@ data: (choose one of Outside / Inside The Container, then continue with "Call Th
 $ poetry ivcap run -- --port 8080
 # Expect:
 # Running: poetry run python tool_service.py --port 8080
-# 2025-05-28T16:24:14+1000 INFO (app): AI tool to check for prime numbers - 0.2.0|b4dbd44|2025-05-28T16:24:13+10:00 - v0.7.2
-# 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Started server process [6311]
-# 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Waiting for application startup.
-# 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Application startup complete.
-# 2025-05-28T16:24:14+1000 INFO (uvicorn.error): Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+# 2025-05-28T16:24:14+1000 INFO (app): A tool to check whether a number is prime - 0.2.2|b4dbd44|2025-05-28T16:24:13+10:00 - v0.7.15
+# 2025-05-28T16:24:14+1000 INFO (uvicorn): Started server process [6311]
+# 2025-05-28T16:24:14+1000 INFO (uvicorn): Waiting for application startup.
+# 2025-05-28T16:24:14+1000 INFO (uvicorn): Application startup complete.
+# 2025-05-28T16:24:14+1000 INFO (uvicorn): Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
 ```
 
 **Inside The Container**
@@ -323,7 +323,7 @@ $ poetry ivcap docker-run -- --port 8080
 # ...
 # INFO: docker run -it ... ivcap_python_ai_tool_template_x86_64 ...
 # ...
-# 2025-01-01T00:00:20+0000 INFO (app): AI tool to check for prime numbers - ...
+# 2025-01-01T00:00:20+0000 INFO (app): A tool to check whether a number is prime - ...
 # 2025-01-01T00:00:20+0000 INFO (uvicorn): Started server process [1]
 # 2025-01-01T00:00:20+0000 INFO (uvicorn): Waiting for application startup.
 # 2025-01-01T00:00:20+0000 INFO (uvicorn): Application startup complete.
@@ -392,6 +392,60 @@ $ curl -i -X POST \
 
 > **Remember:** After making changes if you are testing in the container you will need to rebuild the container
 (explained in the previous step) before your changes will have effect.
+
+
+## Tests:
+
+The repository includes an integration test suite ([tests/](./tests)) that exercises the running service end to end.
+The scenarios are written in a Given/When/Then step style so each test body reads as a plain-English narrative, and the
+live log of a test run reads as the same narrative. The suite also includes
+[tests/test_type_checks.py](./tests/test_type_checks.py), which runs `mypy --strict` over the whole repository — so
+every test run is also a full type check.
+
+[run_tests.py](./run_tests.py) runs the suite against your choice of service target:
+
+```
+$ python3 run_tests.py                                      # inbuilt service (started/stopped by the test fixture)
+$ python3 run_tests.py --service-url=http://localhost:8080  # an already-running service
+$ python3 run_tests.py --service-target=ivcap               # the service deployed on IVCAP
+$ python3 run_tests.py --service-target=all                 # all three scenarios in sequence
+# Expect (for each scenario):
+# Running: poetry run pytest ...
+# ...
+# ============================== 9 passed in 5.29s ===============================
+```
+
+The targets are:
+- **Inbuilt service** (the default): the test fixture starts the service locally with `poetry ivcap run -- --port 8080`,
+  runs the tests against it, and shuts it down again. This is the routine check to run after every change.
+- **Already-running service** (`--service-url`): runs the tests against a service you have started yourself — for
+  example one running inside the container — without starting or stopping anything. (For the `all` target the script
+  starts and stops this service itself.)
+- **IVCAP** (`--service-target=ivcap`): runs the same tests against the deployed service, calling it through
+  `poetry ivcap job-exec`. This requires `service-id` to be set in [pyproject.toml](./pyproject.toml) and the service
+  to have been [deployed](#deployment).
+
+When you replace the example functionality with your own, replace the prime-checker step vocabulary and scenarios in
+[tests/steps/](./tests/steps) and [tests/test_prime_checks.py](./tests/test_prime_checks.py) with ones for your
+service; the harness ([test_utils/](./test_utils), [conftest.py](./conftest.py), [run_tests.py](./run_tests.py))
+carries over unchanged.
+
+For a quick manual check of the containerised service, [local_deploy.sh](./local_deploy.sh) builds the Docker image and
+runs it on port 8080 in one step:
+
+```
+$ ./local_deploy.sh
+# Expect: the docker-build output followed by the "Inside The Container" startup log shown in
+# the Test Build section, ending with:
+# 2025-01-01T00:00:20+0000 INFO (uvicorn): Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+```
+
+Then, from a separate terminal, make a request and check the response by eye (expected output as shown in the
+"Call The Service" part of the Test Build section):
+
+```
+$ python3 make_request.py http://localhost:8080 tests/request.json
+```
 
 
 # Deployment
@@ -553,7 +607,7 @@ class Result(BaseModel):
     number: int = Field(description="The number that was checked as prime.")
     is_prime: bool = Field(description="true if number is prime, false otherwise.")
 
-@ivcap_ai_tool("/", opts=ToolOptions(tags=["Prime Checker"]))
+@ivcap_ai_tool("/", opts=ToolOptions(tags=["Prime Checker"]))  # type: ignore[untyped-decorator]
 def is_prime(req: Request, jobCtxt: JobContext) -> Result:
     """
     Checks if a number is prime.

@@ -1,3 +1,5 @@
+from typing import Final
+
 import logging
 
 from test_utils.service_client import ServiceClientProtocol
