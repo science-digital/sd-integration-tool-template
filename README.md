@@ -465,7 +465,50 @@ There are 2 options for remote deployment:
 
 ## Automated Deployment
 
-- _TODO: To Be Defined. Not yet implemented._
+Deployment is driven by the GitHub Actions workflow
+[`.github/workflows/deploy_gcp.yml`](./.github/workflows/deploy_gcp.yml). It builds the container from the
+[`Dockerfile`](./Dockerfile) and registers the service using the description in
+[`deploy/service.json`](./deploy/service.json). The heavy lifting is done by reusable workflows in
+`science-digital/devops-central`, so this repository only supplies the service name, the Dockerfile and the
+service description.
+
+### Deploy to Develop Platform Instance
+
+Triggered automatically on push/merge to `main`. The deployed version is the short SHA of the `HEAD` commit.
+
+### Deploy to Production Platform Instance
+
+Triggered by pushing a tag. The deployed version is the tag, which must be of the form `va.b.c`:
+
+```
+$ git checkout main       # Or the commit you want to tag, if it is not the HEAD of main.
+$ git tag v0.0.1
+$ git push origin tag v0.0.1
+```
+
+### Setting Up A New Tool
+
+Two things need doing once, per repository:
+
+1. Set `SERVICE_NAME` in [`.github/workflows/deploy_gcp.yml`](./.github/workflows/deploy_gcp.yml) to a name for
+your tool. It defaults to the template's own name, which you do not want to deploy under.
+2. Ask the platform team to add the repository to the `ivcap-works/ivcap-infra` allowed list. The workflow uses OIDC
+to authenticate for cloud build, and until the repository is on that list the build cannot authenticate and the
+workflow fails.
+
+### Keeping `deploy/service.json` in sync
+
+`deploy/service.json` is the service description that the workflow registers with the platform. It is the same
+document that the IVCAP tooling generates from the code, so regenerate it (rather than hand editing it) whenever
+the service details, the tool docstring or [`resources.json`](./resources.json) change:
+
+```
+$ poetry run python tool_service.py --print-service-description > deploy/service.json
+```
+
+The `#DOCKER_IMG#` and `#SERVICE_ID#` placeholders in the file are deliberate. They are filled in during
+deployment, with the image that was just built and the service id this repository deploys under, so leave them
+as they are.
 
 
 ## Manual Deployment
@@ -628,6 +671,16 @@ if __name__ == "__main__":
 This file contains the resource requirements for this tool. This will depend on the computational and memory
 requirements for the specific tool. If it is not provided a default will be used which is likely very similar
 to this file.
+
+### [deploy/service.json](./deploy/service.json)
+
+The service description that automated deployment registers with the platform. It is generated from the code,
+so do not hand edit it. See [Keeping `deploy/service.json` in sync](#keeping-deployservicejson-in-sync).
+
+### [.github/workflows/deploy_gcp.yml](./.github/workflows/deploy_gcp.yml)
+
+The GitHub Actions workflow that builds and deploys the tool. Set `SERVICE_NAME` in it for your tool. See
+[Automated Deployment](#automated-deployment).
 
 
 # Next Steps

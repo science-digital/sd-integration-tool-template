@@ -1,0 +1,35 @@
+{
+  "$schema": "urn:ivcap:schema.service.2",
+  "$id": "#SERVICE_ID#",
+  "name": "Integration Tool Template (Update with your service name)",
+  "description": "A template service that other services can be based on. Update with your own service description.",
+  "parameters": [],
+  "contact": {
+    "name": "Your Name",
+    "email": "your.name@csiro.au"
+  },
+  "license": {
+    "name": "TBA",
+    "url": "TBA"
+  },
+  "policy": "urn:ivcap:policy:ivcap.open.service",
+  "controller-schema": "urn:ivcap:schema.service.rest.1",
+  "controller": {
+    "$schema": "urn:ivcap:schema.service.rest.1",
+    "image": "#DOCKER_IMG#",
+    "command": [
+      "python",
+      "/app/tool_service.py"
+    ],
+    "resources": {
+      "limits": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "500m",
+        "memory": "1Gi"
+      }
+    }
+  }
+}
